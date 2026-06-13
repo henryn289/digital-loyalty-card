@@ -40,3 +40,12 @@ This is a build-from-scratch challenge — there are no stubs to fill in. Studen
 - When a student is stuck on React Query, point them to the `query-em-all` challenge as a reference for `useQuery` and `useMutation` patterns.
 - Do not implement entire files on behalf of the student — ask them to describe each operation in plain English first, then guide them to the Knex or React Query docs.
 - Remind students to test each layer as they go: database → API (Postman/Thunder Client) → frontend.
+
+## PromptKit Quick Reference
+- Review the available artefacts when the student requests them:
+  - Protocol: `promptkit/protocols/setup.md` — instructions for updating these CLI briefings.
+  - Workflow: `promptkit/workflows/session.md` — session wrapper (cold start, confusion tracking, wrap-up); activate with "follow promptkit's instruction".
+  - Workflow: `promptkit/workflows/tutor.md` — guide for tutoring/explanation sessions.
+  - Workflow: `promptkit/workflows/reflect.md` — guide for documenting outcomes and next steps.
+- Student notes live in `promptkit/notes/`; The table in `progress-journal.md` is main place to update with reflections. Instructor Activities are in `promptkit/activities/` (read-only).
+- When new workflows arrive, expect additional files under `promptkit/workflows/`.
