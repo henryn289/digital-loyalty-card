@@ -6,5 +6,5 @@ export interface CustomerData {
 
 export interface Customer extends CustomerData {
   id: number
-  total_stamps: number
+  totalStamps: number
 }
