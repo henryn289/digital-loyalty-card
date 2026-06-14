@@ -3,10 +3,11 @@ import * as db from '../db/customers'
 
 const router = express.Router()
 
-// Search by phone - GET /api/v1/customers
-router.get('/:phone', async (req, res) => {
+// Read - One - Search by phone - GET /api/v1/customers
+router.get('/', async (req, res) => {
   try {
-    const phone = req.params.phone
+    // Use Query Params instead of Route Params
+    const phone = req.query.phone as string
     const currentCustomer = await db.getCustomerByPhone(phone)
     if (!currentCustomer) {
       res.sendStatus(404)
