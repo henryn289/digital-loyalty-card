@@ -5,13 +5,13 @@ import LoyaltyCard from './LoyaltyCard'
 import AddCustomer from './AddCustomer'
 
 function App() {
-  const queryClient = useQueryClient()
-  const mutation = useMutation({
-    mutationFn: getCustomerByPhone,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['phone'] })
-    },
-  })
+  // const queryClient = useQueryClient()
+  // const mutation = useMutation({
+  //   mutationFn: getCustomerByPhone,
+  //   onSuccess: () => {
+  //     queryClient.invalidateQueries({ queryKey: ['phone'] })
+  //   },
+  // })
   return (
     <>
       <header className="header">
