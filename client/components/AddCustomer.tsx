@@ -1,7 +1,7 @@
 import React from 'react'
 
 function AddCustomer() {
-  return <div>AddCustomer</div>
+  return <div>Add Customer</div>
 }
 
 export default AddCustomer

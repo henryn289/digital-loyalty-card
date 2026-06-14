@@ -1,19 +1,16 @@
-import { useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CustomerData } from '../../models/customer'
-import { getCustomerByPhone } from '../apis/customers'
+interface Props {
+  // Because setPhoneQuery in App.tsx takes a string and return nothing
+  onSearch: (value: string) => void
+}
 
-function PhoneSearch() {
-  const [phoneQuery, setPhoneQuery] = useState('')
-
+function PhoneSearch({ onSearch }: Props) {
   return (
     <div>
       <h2>Search by phone number:</h2>
       <input
         type="text"
         placeholder="Search by phone number"
-        value={phoneQuery}
-        onChange={(e) => setPhoneQuery(e.target.value)}
+        onChange={(e) => onSearch(e.target.value)}
       />
     </div>
   )
