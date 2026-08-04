@@ -1,9 +1,9 @@
 {
-  "name": "my-fullstack-collection",
+  "name": "digital-loyalty-card",
   "type": "module",
   "version": "0.1.0",
-  "description": "Build a fullstack collection app",
-  "repository": "https://https://github.com/dev-academy-challenges/my-fullstack-collection",
+  "description": "Digital stamp card for salons, replacing physical loyalty cards",
+  "repository": "https://github.com/henryn289/digital-loyalty-card",
   "main": "server/index.ts",
   "scripts": {
     "start": "node dist/server.js",
@@ -21,7 +21,7 @@
   "keywords": [
     "fullstack"
   ],
-  "author": "Dev Academy Aotearoa",
+  "author": "Henry Nguyen",
   "license": "ISC",
   "eslintConfig": {
     "extends": "@devacademy/eslint-config/react",

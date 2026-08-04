@@ -1,104 +1,75 @@
-# Fullstack Collection App
+# Digital Loyalty Card
 
-This repo is designed to provide space to code a fullstack app. It contains node modules and folders for databases, routes, API requests and React components that'll use React Query. Let's get going!
+A digital replacement for the paper stamp card, built for a real business rather than as a course exercise.
 
-## Setup
+I co-own two nail salons in Auckland. We hand out physical loyalty cards, customers lose them, and we have no idea who our regulars are. This is the fix: staff look a customer up by phone number, tap to add stamps, and the card lives in the database instead of a wallet.
 
-### 0. Cloning and installation
+**Status: MVP in progress.** Working end to end for the core loop. Not deployed, no authentication, no tests yet. See [Known gaps](#known-gaps).
 
-- [ ] Clone this repo, navigate to it, install packages, and start the server with `npm run dev`
-  <details style="padding-left: 2em">
-    <summary>Tip</summary>
-
-    You may also want to start a new branch
-    ```sh
-    cd my-fullstack-collection
-    npm i
-    git checkout -b <branchname>
-    npm run dev
-    ```
-  </details>
-
-<details>
-  <summary>More about using <code>npm</code> vs <code>npx</code></summary>
-
-  - When running knex, run `npm run knex <command>`, e.g. `npm run knex migrate:latest` rather than using `npx`
-</details>
+This is the first of three planned implementations. Once the MVP is complete I'm rebuilding the same product in React Native, then Next.js, keeping the product fixed so the stack is the only variable. The point is to learn the differences properly rather than collect framework names.
 
 ---
 
-## Requirements
+## What works
 
-### 1. Choosing your data set
+- **Look up a customer by phone.** Search fires from the third character typed, so staff aren't waiting on a full number.
+- **Loyalty card view.** Ten slots, filled from the customer's running stamp total. Position is derived with a modulo, so a customer on their 23rd stamp shows 3 filled slots on their third card rather than overflowing.
+- **Tap to stamp.** Only the next available slot is tappable, which stops accidental double-stamping. Stamps stay pending until confirmed, so a mistake can be cancelled before it hits the database.
+- **Add a customer.** If a phone lookup finds nothing, the add form appears inline. No separate registration flow.
 
-- [ ] First, decide what you would like to keep a collection of. This could be a repo for keeping track of movies, books, gifs, cars, rocks, anything you fancy, but keep it simple!
-  <details style="padding-left: 2em">
-    <summary>More about your collection</summary>
+## Stack
 
-    **Note:** the aim is to have some simple data. If you think you might need more than one database table, or have lots of details you want to store, how could you simplify the information you're keeping track of? Leave more complex data until later in the project. For example, I want to keep track of books that I want to read, ones that I have read, and ones that I own. To start with though, let's keep track of the books themselves. My data might look like:
+React 18, TypeScript, Vite, TanStack Query v5, Tailwind CSS, Superagent on the client. Express and Knex over SQLite on the server.
 
-    |id|title|author|
-    |---|---|---|
-    | 1 | Ready Player One | Ernest Cline |
-    | 2 | Throwing Rocks at the Google Bus | Douglas Rushkoff |
+SQLite is deliberate for now. Single salon, single file, no server to manage. It moves to Postgres when multi-site support lands.
 
-Our first job is getting something showing on the front end from our database. Here's a list of steps in case they are useful. You can build in any order you like though ;)
+## API
 
-## Back end
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/customers?phone=` | Look up one customer by phone |
+| `POST` | `/api/v1/customers` | Add a customer |
+| `PATCH` | `/api/v1/customers/:id/stamp` | Add `count` stamps to a customer |
 
-### 2. Building the database
+Search uses a query parameter rather than a route parameter, because a phone number is a search term rather than a resource identifier.
 
-- [ ] Design a database to store a list of your things (e.g. books)
-- [ ] Build the migrations and seed data
+### Schema
 
-### 3. Building the API
-- [ ] Build an API (back end route) to get the information from your database
-- [ ] Test your API with Postman
+One table, `customers`: `id`, `name`, `phone`, `email` (nullable), `total_stamps` (defaults to 0).
 
-## Front end
+Storing a running total rather than a row per stamp keeps the read path to a single query. The trade-off is that there's no stamp history, so I can't answer "when did they last visit". That becomes a separate `visits` table when it matters.
 
-### 4. Setting the stage
-- [ ] Build a React component with static html
+## Running it
 
-### 5. Building the API client
-- [ ] Build an API client in the front end to request the information from your routes
+```bash
+npm install
+npm run knex migrate:latest
+npm run knex seed:run
+npm run dev
+```
 
-### 6. Querying Data 
-- [ ] Write a query with the `useQuery` hook to fetch the collection data from the API
-- [ ] Display the collection data you queried in a component (you may want to create a new component for this)
+Client on Vite's dev server, API on Express, both started together. No environment variables needed for local development.
 
-### 7. Create Data
-- [ ] (Optional) Create a new component for your new collection item form
-- [ ] Mutate data with the `useMutation` hook to create a new collection item via the API 
+## Known gaps
 
-### 8. Delete Data
-- [ ] Mutate data with the `useMutation` hook to delete an exisiting collection item via the API (you may want to add this to your collection display component)
+Being explicit, because these are the next pieces of work rather than things I've overlooked.
 
-### 9. Update Data
-- [ ] (Optional) Create a new component for your update collection item form
-- [ ] Mutate data with the `useMutation` hook to update an exisiting collection item via the API 
+- **No authentication.** Anyone who can reach the app can look up any phone number and see that customer's name and stamp count. Fine on a salon iPad behind the counter, not fine on the open internet. This is the blocker before any deployment.
+- **No phone normalisation.** `021 111 1111`, `0211111111` and `+64211111111` are three different customers as far as the database is concerned. Normalising on write is the next fix, and it matters because the eventual CRM import will bring inconsistent formats.
+- **No tests.** Vitest and React Testing Library are installed and unused. The stamp position logic and the phone lookup are where I'll start.
+- **Single establishment.** No concept of which salon a stamp came from.
+- **No reward redemption.** The card fills up and then keeps counting. Redeeming and resetting isn't built.
 
----
+## Roadmap
 
-## Stretch
+1. Phone normalisation and tests over the stamp logic
+2. Staff authentication
+3. Reward redemption
+4. Import from the salon CRM, so the customer list arrives populated rather than hand-entered
+5. Multi-establishment support, and the move to Postgres that requires
 
-<details>
-  <summary>More about stretch challenges</summary>
-  
-  - Forms can be tough to build accessibly. First ensure all parts of your form can be reached and used with keyboard-only navigation. Then test your form page with the WAVE browser extension, and fix any accessibility issues it detects
-  - Is there any complex data you chose to not include earlier or any way you could expand this dataset?
-    - You might have some other information (e.g. unread books vs. read books) that should be included in your database design, and this may require adjusting your database design
-  - Could you add an external API (maybe an inspirational quote in the footer?)
-  - If you haven't already, CSS!
-</details>
+Then the React Native rebuild.
 
 ---
 
-## Submitting this Challenge for Marking
-This challenge can be used for the following trello assessments:
-
-- **WD03** - Forms
-- **WD04** - Fullstack (**Note** - you will need to deploy this challenge to Render to pass this trello assessment.)
-
----
-[Provide feedback on this repo](https://docs.google.com/forms/d/e/1FAIpQLSfw4FGdWkLwMLlUaNQ8FtP2CTJdGDUv6Xoxrh19zIrJSkvT4Q/viewform?usp=pp_url&entry.1958421517=my-fullstack-collection)
+Built from a Dev Academy Aotearoa project template. All application code is mine.
